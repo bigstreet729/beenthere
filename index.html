@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Been There: find your people</title>
+<meta name="description" content="Type what you're looking for in Bengaluru and see who is likely to match from 100 sample profiles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6f1,#140f0d);--ink:light-dark(#1d1512,#f6ece6);--muted:light-dark(#7a6a62,#b3a29a);--card:light-dark(#ffffff,#211916);--line:light-dark(#f0e2da,#352924);--red:#e8432f;--red2:#ff7a45;--teal:light-dark(#08737a,#45c7ce);--chip:light-dark(#fff0e9,#33211b)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.hero{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;padding:40px 16px 88px;text-align:center}
+.hero h1{font-size:clamp(34px,7vw,54px);line-height:1.02;margin:0;font-weight:800;letter-spacing:-.02em}
+.hero p{margin:10px 0 0;font-size:17px;opacity:.92}
+.box{max-width:680px;margin:-58px auto 0;padding:0 16px}
+form{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:6px;box-shadow:0 16px 40px light-dark(#e8432f40,#000a)}
+#q{flex:1;border:0;background:none;padding:0 16px;min-height:52px;font-size:17px;outline:none}
+.go{background:var(--ink);color:var(--bg);border-radius:999px;padding:0 22px;font-weight:800;font-size:16px;min-height:52px}
+.ex{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none}
+.ex::-webkit-scrollbar{display:none}
+.ex button{flex:none;min-height:38px;padding:0 14px;font-weight:600;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:999px}
+.near{display:flex;justify-content:center;margin-top:8px}
+.near select{border:0;background:none;color:var(--muted);font-weight:600;font-size:15px;min-height:40px;text-align:center}
+main{max-width:680px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:12px}
+.count{font-size:15px;color:var(--muted);font-weight:600;margin:4px 0 0}
+.count b{color:var(--ink);font-size:20px}
+h2{font-size:14px;margin:14px 0 0;color:var(--muted);font-weight:700}
+.card{border-radius:22px;padding:14px;background:var(--card);box-shadow:0 2px 10px light-dark(#0000000d,#0004);display:flex;flex-direction:column;gap:10px;cursor:pointer}
+.top{display:flex;gap:12px;align-items:center}
+.av{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;background:linear-gradient(135deg,hsl(var(--h) 65% 50%),hsl(calc(var(--h) + 40) 65% 40%))}
+.who{flex:1;line-height:1.3}
+.who b{font-size:17px}
+.who span{display:block;color:var(--muted);font-size:14px}
+.ring{--p:50;width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--teal) calc(var(--p)*1%),var(--chip) 0);font-weight:800;font-size:14px}
+.ring span{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--chip);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600}
+.story{margin:0;font-size:15px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card.open .story{display:block;color:var(--ink)}
+.more{display:none;font-size:14px;color:var(--muted)}
+.card.open .more{display:block}
+.weak{opacity:.85}
+.empty{text-align:center;color:var(--muted);padding:28px 8px}
+footer{text-align:center;font-size:13px;color:var(--muted);padding:0 16px 32px}
+</style>
+</head>
+<body>
+<div class="hero"><h1>Who's up for it?</h1><p>Type what you want to do. Find your people in Bengaluru.</p></div>
+<div class="box">
+<form id="f" role="search"><input id="q" type="text" autocomplete="off" aria-label="What are you looking for?" placeholder="Chess partner this weekend…"><button class="go" type="submit">Find</button></form>
+<div class="ex" id="ex"></div>
+<div class="near"><select id="near" aria-label="Near"><option value="">Anywhere in Bengaluru</option></select></div>
+</div>
+<main id="out"><p class="empty">Try one of the ideas above, or type your own.</p></main>
+<footer>Demo · 100 made-up profiles · nothing is saved</footer>
+<script>
+{
+// 100 made-up Bengaluru profiles. Fields: name, age, area, work, from, languages, tags, free slots, story.
+// Slots: wm weekday mornings, we weekday evenings, sm weekend mornings, sa weekend afternoons, se weekend evenings.
+const RAW = [
+["Aditi Rao",26,"HSR Layout","Product designer at a fintech startup","Mysuru","Kannada, English, Hindi","badminton running coffee food art startups","we sm","I play badminton three evenings a week at a court near 27th Main and I'm always short of a doubles partner. Weekends start with a run at Agara Lake and end at a new cafe."],
+["Rahul Menon",31,"Koramangala","Backend engineer, IIT Madras alum","Kochi","Malayalam, English, Tamil","chess coding boardgames quizzing malayalam","we se","Rated around 1700 on Lichess and I miss over-the-board chess from my IIT hostel days. Happy to host a Friday night board-game table too."],
+["Priya Iyer",34,"Jayanagar","Carnatic vocalist and music teacher","Chennai","Tamil, Kannada, English","carnatic singing teaching volunteering tamil kannada","wm sa","I teach Carnatic vocal to kids in Jayanagar and volunteer at a government school on Saturdays. Looking for people who want to start learning, at any age."],
+["Karthik Gowda",23,"Banashankari","Final-year student at RV College of Engineering","Bengaluru","Kannada, English","cricket gaming football study kannada","we sa se","Weekend tennis-ball cricket is my whole personality. Also grinding for GATE, so a study buddy who keeps me off Valorant would help."],
+["Sneha Kulkarni",29,"Whitefield","Data analyst at an MNC","Pune","Marathi, Hindi, English","trekking photography travel yoga marathi","sm sa","Did Kudremukh and Kumara Parvatha last year, aiming for Tadiandamol next. I carry a camera on every trek and love a sunrise climb."],
+["Imran Khan",38,"Frazer Town","Runs his family's bakery","Bengaluru","Urdu, Hindi, Kannada, English","baking food cooking football parenting","wm se","Third generation baker on Mosque Road. Father of two, coach for my son's Sunday football team, and always up for a Ramadan food walk."],
+["Meera Shetty",45,"Malleshwaram","Gynaecologist","Mangaluru","Tulu, Kannada, English","books walking gardening carnatic meditation","wm sm","I run a small book club that meets once a month in Malleshwaram. Morning walks in Sankey Tank keep me sane between hospital shifts."],
+["Vikram Singh",28,"Indiranagar","Sales manager at a SaaS company","Jaipur","Hindi, English","gym football concerts standup food","we se","Lift five days a week and play futsal on Thursdays. Have an extra ticket for most big gigs because friends keep bailing on me."],
+["Ananya Das",24,"BTM Layout","UX researcher","Kolkata","Bengali, Hindi, English","films books writing theatre bengali flatmate","we se","Moved here three months ago and looking for a flatmate in BTM or HSR from next month. I write short fiction and never miss a theatre show at Ranga Shankara."],
+["Rohan Fernandes",33,"Richmond Town","Sous chef at a continental restaurant","Goa","Konkani, English, Hindi","cooking food guitar concerts cycling","wm","Off on Monday mornings, cooking or cycling the rest of the week. I play guitar and would love a jam group that meets once a week."],
+["Divya Reddy",27,"Marathahalli","QA engineer","Hyderabad","Telugu, English, Hindi","dance salsa fitness telugu carpool","we se","Salsa social every Wednesday in Koramangala, looking for regular dance partners. Also want a carpool to Outer Ring Road on weekdays."],
+["Nikhil Sharma",36,"Hebbal","Commercial pilot","Delhi","Hindi, English","travel running photography swimming investing","wm sm","Irregular roster, so I train at odd hours. Swim at the Hebbal pool and run on weekends; I enjoy talking personal finance over coffee."],
+["Lakshmi Narayan",62,"Basavanagudi","Retired bank manager","Bengaluru","Kannada, Tamil, English","walking gardening carnatic seniors books volunteering kannada","wm sm","Retired after 34 years at Canara Bank. I tend a terrace garden, walk at Lalbagh every morning and teach Kannada to newcomers for free."],
+["Siddharth Jain",30,"Koramangala","Startup founder, edtech","Indore","Hindi, Marwari, English","startups mentorship running chess podcasts","wm we","Building an edtech company with eight people. I mentor first-time founders and play blitz chess to switch off."],
+["Pooja Hegde",25,"Rajajinagar","Pharmacist","Udupi","Kannada, Tulu, English","yoga baking animals books","we sa","I foster cats from a Rajajinagar shelter and bake for adoption drives. Morning yoga is non-negotiable."],
+["Aditya Krishnan",22,"Electronic City","Software intern","Coimbatore","Tamil, English","gaming anime football coding tamil flatmate","we se","Need a flatmate near Electronic City Phase 1 for my first job. Big anime fan, plays FIFA and weekend futsal."],
+["Shreya Banerjee",32,"Domlur","Journalist covering urban issues","Kolkata","Bengali, Hindi, English","writing books cycling photography volunteering bengali","sm sa","I write about Bengaluru's lakes and cycle to most of my stories. Always looking for people to join lake clean-ups."],
+["Varun Pillai",40,"Sarjapur Road","Engineering manager","Thiruvananthapuram","Malayalam, English","parenting cycling running boardgames malayalam","sm sa","Dad of a 6 year old and a 3 year old. Looking for weekend playdates in the Sarjapur area and a cycling group for early Sunday rides."],
+["Neha Gupta",28,"Bellandur","Chartered accountant","Lucknow","Hindi, English","investing yoga films food standup","we se","CA by day and stand-up comedy regular by night. I can help anyone sort out their taxes or first investments."],
+["Manish Patel",35,"Whitefield","Owns a mobile repair shop","Ahmedabad","Gujarati, Hindi, Kannada, English","techhelp cricket food cooking","we sa","I fix phones and laptops for a living, so happy to help with tech problems. Weekend cricket in Whitefield, and I make a great dhokla."],
+["Ishita Bose",21,"Jayanagar","Student at Christ University, psychology","Guwahati","Assamese, Bengali, Hindi, English","dance theatre books volunteering languages","we sa se","Second-year psychology student, in the college theatre club. Want to learn Kannada and teach Assamese or Bengali in return."],
+["Abhishek Rao",29,"HSR Layout","Fitness trainer","Davangere","Kannada, Hindi, English","gym running yoga swimming kannada","wm we sm","I coach strength training in HSR. Morning runs at Agara and HSR BDA complex, happy to train with beginners for free on Sundays."],
+["Swathi Raman",37,"Indiranagar","Architect","Madurai","Tamil, English","art pottery photography travel tamil","sa se","Weekend pottery at a studio in Indiranagar and sketching heritage buildings. Looking for people for a photowalk in old Bengaluru."],
+["Harsha Vardhan",26,"Yelahanka","Aerospace engineer at HAL","Vijayawada","Telugu, English, Hindi","motorbiking travel cricket telugu","sm sa","Ride a Royal Enfield and do a weekend ride to Nandi Hills or Skandagiri every month. Looking for a riding group."],
+["Riya Malhotra",30,"Koramangala","Marketing lead","Chandigarh","Punjabi, Hindi, English","concerts food travel dance tickets","we se","I go to every gig I can and usually have a spare ticket to sell at face value. Punjabi food snob, Bollywood dance class on Tuesdays."],
+["Kiran Kumar",48,"Vijayanagar","Government school teacher","Tumakuru","Kannada, English","teaching volunteering cricket books kannada","we sm","I teach maths at a government school and run free weekend tuitions. I need volunteers who can teach English and computers."],
+["Deepa Venkatesh",55,"Jayanagar","Homemaker and home chef","Bengaluru","Kannada, Tamil, English","cooking food gardening seniors walking","wm sa","I cook traditional Karnataka meals and teach small groups at home. Love walking groups, especially other women over 50."],
+["Suresh Babu",67,"Malleshwaram","Retired scientist","Mysuru","Kannada, English, Hindi","chess books birding walking seniors","wm sm","Retired from IISc after forty years. I play chess at the Malleshwaram club and go birding at Hesaraghatta on Sunday mornings."],
+["Nandini Prasad",31,"BTM Layout","Nurse at a private hospital","Hassan","Kannada, English","running yoga baking kannada","wm sa","Rotating shifts, so I run when I can. Training for my first 10K and want a running buddy at a slow pace."],
+["Akash Mehta",27,"Bellandur","Investment banking analyst","Mumbai","Hindi, Gujarati, English","squash gym investing startups","we se","Play squash after work and want a regular opponent of intermediate level. Always happy to talk markets."],
+["Tanvi Joshi",24,"Malleshwaram","Classical dancer and dance teacher","Pune","Marathi, Hindi, Kannada, English","dance bharatanatyam teaching yoga","wm sa","Bharatanatyam since I was six. I teach a free adult beginners' batch on Saturdays."],
+["Gautam Khanna",34,"Indiranagar","Lawyer, corporate","Delhi","Hindi, English","tennis books quizzing films","wm sm","Tennis at 6 AM on weekdays at the club, looking for a hitting partner. Quiz nights on Thursdays at a pub in Indiranagar."],
+["Bhavana Rao",29,"Kalyan Nagar","HR business partner","Bengaluru","Kannada, Telugu, English","dogs animals running baking","sm se","My indie dog Biscuit needs friends. Looking for a weekend dog-walking group in Kalyan Nagar or Hennur."],
+["Ravi Shankar",42,"JP Nagar","Auto workshop owner","Salem","Tamil, Kannada","motorbiking cricket cooking tamil","sm","Fix bikes all week, ride them on Sundays. Can help anyone learn basic bike maintenance."],
+["Anjali Nair",26,"HSR Layout","Content writer","Thrissur","Malayalam, English, Hindi","writing books coworking coffee malayalam","wm we","Freelance writer looking for a co-working buddy at cafes in HSR. Book swaps welcome."],
+["Sameer Qureshi",30,"Frazer Town","Photographer, weddings and street","Hyderabad","Urdu, Hindi, Telugu, English","photography food travel history","sm sa","Lead photowalks through Shivajinagar and Russell Market. Love a good kebab trail."],
+["Keerthi Suresh",23,"Rajajinagar","MBA student, IIM Bangalore","Bengaluru","Kannada, English","badminton quizzing startups study kannada","we sa","Preparing for placements and casing competitions. Badminton is my break, intermediate level."],
+["Tarun Bhatia",39,"Whitefield","Cloud architect","Amritsar","Punjabi, Hindi, English","cycling running parenting boardgames","sm sa","Cycle 50 km every Sunday on the Hoskote route. Dad of twins who are obsessed with Catan."],
+["Aishwarya Menon",28,"Ulsoor","Event manager","Kozhikode","Malayalam, English, Hindi","concerts tickets dance travel","we se","Events are my job, so I often have extra passes for concerts and festivals. Love Ulsoor Lake evening walks."],
+["Vivek Chandra",50,"Sadashivanagar","Cardiologist","Lucknow","Hindi, English","golf running books meditation","wm sm","Run four mornings a week around Sankey. Happy to join a walking group for people who are starting exercise late."],
+["Sanjana Gowda",20,"Basavanagudi","Student, BMS College","Bengaluru","Kannada, English","skating dance anime study kannada","we sa","Roller skater, anime watcher, and engineering student. Looking for people to skate with in Cubbon Park."],
+["Naveen Reddy",33,"Electronic City","DevOps engineer","Nellore","Telugu, English","cricket gym carpool telugu","wm we","Commute from HSR to Electronic City every day; happy to carpool. Weekend cricket and gym."],
+["Pallavi Desai",36,"Koramangala","Pediatric dentist","Belagavi","Kannada, Marathi, English","parenting baking yoga books","sm sa","Mom of a four-year-old looking for playdates and parents to swap notes with. Morning yoga at a studio in Koramangala."],
+["Rajat Kapoor",25,"HSR Layout","Product analyst","Delhi","Hindi, English","pickleball gaming food standup flatmate","we se","Pickleball addict, plays at HSR courts most evenings. Looking for a flatmate for a 2BHK near Sector 2."],
+["Chaitra Hegde",30,"Banashankari","Kannada news anchor","Sirsi","Kannada, English","theatre writing kannada books","we se","I act in Kannada amateur theatre and host a monthly reading of Kuvempu and Karanth. Newcomers learning Kannada are welcome."],
+["Yash Agarwal",22,"Koramangala","Startup intern, CS from IIT Delhi","Kanpur","Hindi, English","coding hackathons chess gaming startups","we se","Hackathons every month, blitz chess every night. Looking for teammates for the next big hackathon."],
+["Fatima Sheikh",27,"Shivajinagar","Fashion designer","Bhopal","Urdu, Hindi, English","fashion thrifting art food","sa se","Run a small thrift and upcycling label. Love flea markets, sketching, and Commercial Street on a Sunday."],
+["Joel Thomas",29,"Hennur","Music producer","Shillong","Khasi, English, Hindi","guitar concerts singing music","we se","Play bass in a band that gigs at small venues. Looking for a drummer and anyone who likes open mics."],
+["Tara Krishnamurthy",58,"Jayanagar","Retired school principal","Bengaluru","Kannada, Tamil, English","books seniors volunteering walking gardening","wm sm","I volunteer with an adult literacy NGO and walk around Jayanagar 4th Block every morning. Looking for a reading circle."],
+["Mohan Lal",64,"Rajajinagar","Retired railway officer","Jodhpur","Hindi, Rajasthani, English","chess walking seniors yoga","wm sm","Lived here 25 years after the railways posted me. Chess every evening at the park; anyone above 1200 welcome."],
+["Prerna Saxena",31,"Bellandur","Product manager","Bhopal","Hindi, English","running trekking travel yoga","sm","Ran the Bengaluru 10K last year, training for a half marathon. Looking for a long-run group on Sunday mornings."],
+["Darshan Shetty",24,"Kalyan Nagar","Junior architect","Kundapura","Kannada, Tulu, English","football gym sketching kannada flatmate","we se","Need a flatmate in Kalyan Nagar from January. Play 7-a-side football twice a week."],
+["Hema Srinivas",44,"Malleshwaram","Bank branch manager","Shivamogga","Kannada, English","carnatic cooking parenting walking","wm sa","Mother of a teenager, learning veena again after 20 years. Would love to meet other adults learning an instrument."],
+["Arjun Nambiar",35,"Indiranagar","Restaurant owner","Kannur","Malayalam, English","food cooking football travel","wm","I run a Kerala restaurant in Indiranagar. Monday is my off day for football or trying other restaurants."],
+["Zoya Siddiqui",26,"Koramangala","Data scientist","Aligarh","Urdu, Hindi, English","books chess writing coffee","we se","Poetry, Urdu ghazals, and chess. Looking for a book club that reads South Asian writers."],
+["Farhan Ali",32,"RT Nagar","Delivery operations lead","Bidar","Urdu, Hindi, Kannada, English","cricket food football carpool","we sa","Manage delivery operations, so I know every shortcut in North Bengaluru. Weekend cricket in RT Nagar."],
+["Sara Abraham",28,"Richmond Town","Speech therapist","Kottayam","Malayalam, English","swimming baking volunteering dogs","wm sa","Swim at the Richmond Town pool and volunteer with an autism support group. Dog mom to a beagle."],
+["Neil D'Souza",41,"Cooke Town","Teacher at an international school","Mangaluru","Konkani, English, Kannada","quizzing football books parenting","sa se","Run a monthly pub quiz and coach under-12 football. Dad of two quiz-obsessed kids."],
+["Mohammed Rafiq",52,"Shivajinagar","Owns a spice shop","Bengaluru","Urdu, Kannada, Tamil, English","food cooking history walking","wm sa","Third generation in Russell Market. I take people on food walks through Shivajinagar during Ramadan."],
+["Kavya Murthy",19,"Jayanagar","First-year student, Mount Carmel College","Bengaluru","Kannada, English","dance singing study kannada","we sa","Just started college, looking for friends who like K-pop dance covers. Also preparing for CA foundation."],
+["Ritu Verma",33,"Whitefield","Business analyst","Patna","Hindi, Bhojpuri, English","yoga cooking films travel","sm se","Moved from Gurgaon six months ago with my husband. Looking for friends for weekend getaways to Coorg or Chikmagalur."],
+["Sunil Jose",46,"Kanakapura Road","Farmer and organic produce seller","Wayanad","Malayalam, Kannada, English","gardening cooking trekking volunteering","wm sm","I grow vegetables on a small farm near Kanakapura and run weekend farm visits. Happy to teach composting."],
+["Anusha Rao",27,"Hebbal","Air traffic controller","Bengaluru","Kannada, Telugu, English","swimming running trekking kannada","wm sa","Shift work, so I like flexible fitness plans. Swimming three times a week, open to a triathlon training group."],
+["Pranav Kulkarni",30,"Koramangala","Game developer","Nagpur","Marathi, Hindi, English","gaming boardgames anime coding","we se","Make mobile games for a living. Host a board-game night every Friday; we play Catan, Codenames and anything new."],
+["Leela Thomas",60,"Cooke Town","Retired nurse","Kollam","Malayalam, English","gardening walking seniors volunteering books","wm sm","Retired after 35 years of nursing. Volunteer at a palliative care centre and grow orchids."],
+["Vinay Gowda",38,"Hebbal","Police sub-inspector","Mandya","Kannada","cricket gym kannada volunteering","wm","Duty hours are unpredictable. Play cricket when I can and help with road safety drives in schools."],
+["Shalini Arora",35,"Sarjapur Road","Interior designer","Ludhiana","Punjabi, Hindi, English","art pottery parenting baking","wm sa","Mom of one, runs a small design studio. Pottery class on Saturdays, looking for a parents' art club."],
+["Kunal Shah",29,"HSR Layout","Product manager at a gaming company","Surat","Gujarati, Hindi, English","pickleball tennis boardgames gaming","we sm","Love racket sports. Pickleball on weekday nights, tennis on Sunday mornings."],
+["Revathi Iyer",40,"Malleshwaram","Violinist and PhD researcher at IISc","Thanjavur","Tamil, Kannada, English","carnatic books cycling tamil","sm sa","Play Carnatic violin and research climate science. I cycle to IISc and would join a weekend cycling group."],
+["Amit Tiwari",26,"BTM Layout","Customer support lead","Varanasi","Hindi, English","cricket gym study flatmate","we sa","Preparing for UPSC alongside work. Looking for a study partner and a flatmate in BTM 2nd Stage."],
+["Megha Pai",32,"Basavanagudi","Wildlife biologist","Kumta","Konkani, Kannada, English","birding trekking photography volunteering","sm sa","Lead birdwalks at Lalbagh and Hesaraghatta on weekends. Can teach anyone to identify 30 birds in a morning."],
+["Ashwin Raj",28,"Whitefield","Sales executive","Erode","Tamil, English","football gym concerts tamil","we se","Football twice a week and gym the rest. Tamil indie music fan, always up for a gig."],
+["Nisha Fernandes",37,"Frazer Town","Single mom, runs a daycare","Goa","Konkani, English, Hindi","parenting baking dance cooking","wm sa","Run a small daycare in Frazer Town. Love Zumba and Goan baking, looking for other single parents to connect with."],
+["Pradeep Kumar",55,"Banashankari","Accountant, small business","Chitradurga","Kannada, English","walking yoga chess seniors kannada","wm sm","Want a morning walking group in Banashankari 2nd Stage. I also play chess, mostly with my grandson."],
+["Isha Mehra",25,"Indiranagar","Copywriter at an ad agency","Dehradun","Hindi, English","standup writing concerts trekking","we se","Do open mics at comedy clubs. Grew up in the hills and miss trekking."],
+["Rohit Nair",31,"Marathahalli","Embedded systems engineer","Palakkad","Malayalam, English","cycling trekking travel motorbiking","sm sa","Bike-packing trips to the Western Ghats. Looking for a group for a Coorg ride next month."],
+["Suma Gowda",48,"Yelahanka","Agricultural scientist","Hassan","Kannada, English","gardening cooking walking kannada","wm sm","Work at an agricultural research station. Happy to help people start terrace gardens."],
+["Ajay Menon",44,"Koramangala","Startup CFO","Bengaluru","Malayalam, English, Hindi","investing running mentorship startups","wm sm","Two startups, one exit. Mentor founders on fundraising; run 10K every Sunday."],
+["Lavanya Krishnan",29,"Jayanagar","Speech pathologist","Chennai","Tamil, English","books writing coffee tamil","we sa","Bookworm who runs a Tamil literature circle. Want to try more cafes in South Bengaluru."],
+["Hiroshi Tanaka",36,"Whitefield","Automotive engineer on assignment from Japan","Osaka","Japanese, English","japanese languages cycling cooking food","we sm","On a three-year assignment. Want to learn Kannada and Hindi, happy to teach Japanese. Love South Indian breakfasts."],
+["Clara Müller",30,"Indiranagar","Exchange researcher at NIMHANS","Munich","German, English","german languages yoga trekking books","sm sa","Here for a year. Looking for a German-English language exchange and weekend trips."],
+["Pablo García",33,"Koramangala","Product engineer","Madrid","Spanish, English","spanish languages football dance salsa","we se","Teach Spanish casually, dance salsa and play 5-a-side football. Want to learn Hindi."],
+["Seo-yeon Kim",27,"HSR Layout","UX designer","Seoul","Korean, English","korean languages food dance art","we se","Moved from Seoul last year. Happy to teach Korean in exchange for Hindi or Kannada lessons, and love finding new street food."],
+["Bhavesh Patel",34,"Electronic City","Embedded engineer","Vadodara","Gujarati, Hindi, English","carpool cricket parenting cooking","wm we","Drive from Bommanahalli to Electronic City daily, can share rides. New dad looking for parent friends."],
+["Ramya Prakash",26,"Kalyan Nagar","Physiotherapist","Mysuru","Kannada, English","running yoga swimming kannada","wm sa","Physio who runs, happy to help beginners avoid injury. Looking for an evening running group in Kalyan Nagar."],
+["Sachin Hegde",31,"Rajajinagar","Bank PO","Dharwad","Kannada, Hindi, English","cricket quizzing chess kannada","we sm","Weekend cricket in Rajajinagar, and an old-school quizzer. Looking for a quiz team."],
+["Gayatri Joshi",23,"BTM Layout","Customer success at a SaaS startup","Nashik","Marathi, Hindi, English","dance concerts tickets food flatmate","we se","Love dancing and live gigs. Have two extra tickets for a weekend concert and need a flatmate in BTM."],
+["Arvind Subramanian",70,"Basavanagudi","Retired professor of physics","Thanjavur","Tamil, Kannada, English","books chess seniors carnatic walking","wm sa","Retired from the Indian Institute of Science. Read everything, play correspondence chess, attend kutcheris in Gayana Samaja."],
+["Poornima Rao",36,"Hennur","Wedding planner","Bengaluru","Kannada, Telugu, English","tickets concerts food cooking parenting","we sa","Plan weddings and corporate events. Often have spare tickets and happy to pass them on."],
+["Vishal Gupta",30,"Bellandur","SRE at a big tech company","Kanpur","Hindi, English","climbing trekking gym travel","we sm","Bouldering three times a week at a gym in Koramangala. Looking for climbing partners for outdoor routes in Ramanagara."],
+["Maya Menon",24,"Indiranagar","Illustrator","Kochi","Malayalam, English","art sketching anime coffee malayalam","we sa","Freelance illustrator, sketches in cafes every weekend. Looking for an urban sketching group."],
+["Kartik Iyer",42,"JP Nagar","IT consultant","Chennai","Tamil, English","tennis running parenting tamil","sm sa","Tennis on weekends at JP Nagar courts. Dad of a 10-year-old who wants to learn tennis too."],
+["Asha Kumari",29,"Hebbal","Nurse at a government hospital","Mysuru","Kannada, English","volunteering walking cooking kannada","wm sa","Volunteer with blood donation drives. Long morning walks at Hebbal Lake."],
+["Naman Jain",27,"Koramangala","Marketing at a D2C brand","Jaipur","Hindi, Marwari, English","startups standup food concerts","we se","Building a side project in D2C. Stand-up regular, always looking for new food spots."],
+["Gopal Rao",59,"Vijayanagar","Retired army officer","Belagavi","Kannada, Marathi, Hindi, English","trekking walking seniors volunteering","wm sm","Served 30 years. Lead weekend treks for beginners and seniors around Bengaluru."],
+["Shabnam Begum",45,"Shivajinagar","Runs a tailoring unit","Bengaluru","Urdu, Kannada, Tamil","cooking fashion parenting","wm","Run a small tailoring business. Teach stitching to young women free on weekday mornings."],
+["Rahul Dsouza",26,"Whitefield","Football coach","Mangaluru","Konkani, Kannada, English","football gym running","wm we sm","Coach kids' football. Organize 7-a-side games for adults every Saturday."],
+["Priyanka Chopra S",32,"HSR Layout","Clinical psychologist","Delhi","Hindi, English","yoga books meditation writing","we sm","Therapist who loves quiet weekends. Looking for a mindfulness meet-up group."],
+["Ganesh Murthy",39,"Jayanagar","Chartered accountant","Bengaluru","Kannada, English","chess cricket investing quizzing","we sm","Weekend chess at the Jayanagar club. Happy to help young people with taxes and investing basics."],
+["Ruchi Tandon",28,"Indiranagar","Pastry chef","Kanpur","Hindi, English","baking food cooking dogs","wm sa","Make French pastries at a bakery in Indiranagar. Free on weekday afternoons for baking classes."],
+["Abdul Kareem",34,"Frazer Town","Auto rickshaw driver and part-time guide","Bengaluru","Urdu, Kannada, Tamil, Hindi","history food cricket","wm sa","Born and raised here. Give heritage tours of old Bengaluru on weekends."],
+["Devika Nair",22,"Koramangala","Startup marketing intern","Kochi","Malayalam, English, Hindi","dance concerts coffee standup flatmate","we se","Just moved for my internship and looking for a flatmate near Koramangala. Love live comedy and dance classes."],
+["Siddhant Kumar",35,"Whitefield","Data engineer","Ranchi","Hindi, English","chess boardgames running parenting","we sm","Chess at around 1500, love board games. Dad of a 5-year-old, open to family meetups."],
+["Pavithra Raj",31,"Rajajinagar","Bharatanatyam dancer and lawyer","Bengaluru","Kannada, Tamil, English","dance bharatanatyam books theatre","we sa","Litigation lawyer by weekday, dancer by weekend. Looking for theatre people for a dance-drama project."],
+];
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AREAS={'Koramangala':[12.9352,77.6245,'koramangala kora'],'HSR Layout':[12.9116,77.6474,'hsr'],'Indiranagar':[12.9784,77.6408,'indiranagar indira nagar'],'Whitefield':[12.9698,77.75,'whitefield itpl'],'Jayanagar':[12.925,77.5938,'jayanagar'],'JP Nagar':[12.9063,77.5857,'jp nagar jpnagar'],'BTM Layout':[12.9166,77.6101,'btm'],'Malleshwaram':[13.0035,77.571,'malleshwaram malleswaram'],'Hebbal':[13.0358,77.597,'hebbal'],'Electronic City':[12.8452,77.6602,'electronic city ecity e-city'],'Marathahalli':[12.9591,77.6974,'marathahalli'],'Bellandur':[12.9304,77.6784,'bellandur'],'Banashankari':[12.9255,77.5468,'banashankari'],'Yelahanka':[13.1007,77.5963,'yelahanka'],'Rajajinagar':[12.991,77.552,'rajajinagar'],'Sarjapur Road':[12.901,77.687,'sarjapur'],'Basavanagudi':[12.9406,77.5738,'basavanagudi'],'Sadashivanagar':[13.0068,77.5813,'sadashivanagar'],'Frazer Town':[12.9986,77.615,'frazer town fraser town'],'RT Nagar':[13.0213,77.5947,'rt nagar'],'Kalyan Nagar':[13.028,77.64,'kalyan nagar'],'Domlur':[12.961,77.6387,'domlur'],'Kanakapura Road':[12.878,77.545,'kanakapura'],'Hennur':[13.0358,77.643,'hennur'],'Vijayanagar':[12.9719,77.53,'vijayanagar'],'Ulsoor':[12.9817,77.62,'ulsoor halasuru'],'Richmond Town':[12.962,77.6,'richmond town'],'Cooke Town':[13.001,77.626,'cooke town'],'Shivajinagar':[12.9857,77.6057,'shivajinagar russell market'],'MG Road':[12.9756,77.605,'mg road brigade road church street cubbon']};
+const T={chess:['Into chess','chess'],badminton:['Plays badminton','badminton|shuttle'],tennis:['Plays tennis','tennis'],pickleball:['Plays pickleball','pickleball'],squash:['Plays squash','squash'],running:['Runs','run|runs|running|runner|runners|jog|jogging|marathon|half marathon|5k|10k|triathlon'],walking:['Goes on walks','walk|walks|walking|morning walk|walking group|walking buddy'],cycling:['Cycles','cycling|cycle|cyclist|bicycle|cycling group'],trekking:['Treks','trek|treks|trekking|trekker|hike|hikes|hiking|nandi hills|skandagiri'],swimming:['Swims','swim|swimming|swimmer|pool'],yoga:['Does yoga','yoga'],gym:['Works out','gym|workout|work out|lifting|weights|fitness|strength training|gym buddy'],cricket:['Plays cricket','cricket'],football:['Plays football','football|futsal|soccer|7-a-side|5-a-side'],climbing:['Climbs','climbing|bouldering|rock climbing|climber'],skating:['Skates','skating|skate|roller skating'],golf:['Plays golf','golf'],boardgames:['Into board games','board game|board games|boardgames|board-game|catan|codenames|game night'],quizzing:['Quizzes','quiz|quizzing|quizzer|trivia|pub quiz'],carnatic:['Into Carnatic music','carnatic|veena|violin|kutcheri|classical music|mridangam'],guitar:['Plays an instrument','guitar|guitarist|jam|jamming|band|bass|drummer|drums|instrument'],singing:['Sings','sing|singing|singer|karaoke|vocal'],concerts:['Goes to gigs','concert|concerts|gig|gigs|live music|festival|music festival'],standup:['Into stand-up','standup|stand-up|stand up|comedy|open mic|comedian'],theatre:['Into theatre','theatre|theater|drama|acting|actor|play rehearsal'],films:['Into films','movie|movies|film|films|cinema'],photography:['Into photography','photo|photos|photography|photographer|photowalk|photo walk|camera'],birding:['Goes birding','bird|birds|birding|birdwatching|bird watching|birdwalk'],gardening:['Gardens','garden|gardening|plants|terrace garden|composting|farm'],cooking:['Cooks','cook|cooking|recipes|chef|cooking class'],baking:['Bakes','bake|baking|baker|pastry|pastries|cake'],food:['Foodie','food|foodie|biryani|cafe|cafes|coffee|brunch|dosa|street food|restaurant|restaurants|food walk|kebab|eat out|dinner|lunch|breakfast'],books:['Reads','book|books|reading|reader|book club|novels|literature'],writing:['Writes','writing|writer|poetry|poems|poet'],art:['Into art','art|artist|painting|paint|sketch|sketching|drawing|illustration|watercolour|urban sketching'],pottery:['Does pottery','pottery|ceramics|clay'],dance:['Dances','dance|dancing|dancer|salsa|bharatanatyam|zumba|hip hop|k-pop|kpop'],coding:['Codes','coding|code|programming|programmer|hackathon|hackathons|developer'],startups:['Into startups','startup|startups|founder|founders|entrepreneur|cofounder|co-founder|side project'],investing:['Into investing','invest|investing|investment|investments|stocks|finance|taxes|tax'],mentorship:['Mentors people','mentor|mentorship|mentoring|career advice|guidance'],volunteering:['Volunteers','volunteer|volunteers|volunteering|ngo|clean-up|cleanup|clean up|social work|charity|donation'],teaching:['Teaches','teach|teaching|teacher|tuition|tutor|tutoring|lessons'],animals:['Loves animals','dog|dogs|pet|pets|cat|cats|puppy|animal|animals|shelter|foster|dog walking'],gaming:['Games','gaming|gamer|video games|fifa|valorant|playstation|xbox|pc games'],anime:['Into anime','anime|manga'],meditation:['Meditates','meditation|mindfulness|meditate'],motorbiking:['Rides motorbikes','bike ride|bike rides|motorcycle|motorbike|royal enfield|riding group|biker|bike trip'],travel:['Travels','travel|travelling|trip|trips|road trip|getaway|weekend trip|backpacking|coorg|chikmagalur'],flatmate:['Looking for a flatmate','flatmate|flatmates|roommate|roommates|room mate|flat|room|pg|2bhk|1bhk|3bhk|house share|flat share'],tickets:['Has spare tickets','ticket|tickets|extra ticket|spare ticket|passes'],carpool:['Open to carpooling','carpool|car pool|carpooling|ride share|share a ride|commute|ride to work'],study:['Studying for exams','study|studying|study buddy|study partner|upsc|gate|gre|cat exam|cat prep|exam|exams|ca foundation|placements'],coworking:['Likes co-working','cowork|coworking|co-working|co working|work from cafe|work together'],parenting:['A parent too','kids|kid|playdate|playdates|parent|parents|toddler|mom|mum|dad|children|family meetup|single parent'],seniors:['Retired or over 50','retired|retiree|senior|seniors|elderly|over 50|over 60|senior citizen'],techhelp:['Can help with tech','tech help|laptop|phone repair|fix my phone|computer help|repair'],history:['Into history and heritage','history|heritage|heritage walk|old bengaluru|heritage tour'],fashion:['Into fashion','fashion|clothes|stitching|tailoring|sewing'],thrifting:['Into thrifting','thrift|thrifting|flea market|upcycling'],podcasts:['Into podcasts','podcast|podcasts'],languages:['Into language exchange','language exchange|languages|language partner|learn a language|language swap'],
+kannada:['Speaks Kannada','kannada'],hindi:['Speaks Hindi','hindi'],tamil:['Speaks Tamil','tamil'],telugu:['Speaks Telugu','telugu'],malayalam:['Speaks Malayalam','malayalam'],japanese:['Speaks Japanese','japanese'],german:['Speaks German','german'],french:['Speaks French','french'],spanish:['Speaks Spanish','spanish'],korean:['Speaks Korean','korean'],marathi:['Speaks Marathi','marathi'],bengali:['Speaks Bengali','bengali|bangla'],urdu:['Speaks Urdu','urdu'],konkani:['Speaks Konkani','konkani'],tulu:['Speaks Tulu','tulu'],gujarati:['Speaks Gujarati','gujarati'],punjabi:['Speaks Punjabi','punjabi']};
+const KIDS={salsa:'dance',bharatanatyam:'dance',sketching:'art',hackathons:'coding',dogs:'animals',fitness:'gym',music:'concerts',coffee:'food',history:'history'};
+const PHR=Object.entries(T).flatMap(([t,[,w]])=>w.split('|').map(p=>[p,t])).sort((a,b)=>b[0].length-a[0].length);
+const TERMSYN={doctor:['doctor','gynaecologist','cardiologist','dentist','physician'],doctors:['doctor','gynaecologist','cardiologist','dentist'],techie:['engineer','developer','software','data','devops','sre'],techies:['engineer','developer','software','data'],engineer:['engineer','engineering'],student:['student','intern'],students:['student','intern'],designer:['designer','design'],artist:['artist','illustrator','dancer','musician','vocalist','violinist'],musician:['musician','vocalist','violinist','bass','music producer','guitar'],lawyer:['lawyer','litigation'],nurse:['nurse','nursing'],chef:['chef','cook','baker','pastry'],iit:['iit'],iim:['iim'],woman:[],women:[]};
+const STOP=new Set('looking look searching search find finding someone somone somebody anyone anybody one ones person people persons partner partners buddy buddies friend friends mate mates group groups who whom for to from with near nearby in at the a an and or of on this next some go going do doing together join want wants wanted need needs needed me my i im i\'m we us our is are be can could would like likes love will around area place time any good new get grab have has up via also just who which that there here play playing someone\'s ideally preferably prefer bangalore bengaluru blr city weekend weekends weekday weekdays morning mornings evening evenings afternoon afternoons night nights today tonight tomorrow saturday sunday monday tuesday wednesday thursday friday sat sun after work early late beginner beginners intermediate advanced casual serious regular regularly every week weekly month monthly lets let\'s please help start started starting learn learning same similar age year years old more than other else them they he she his her it its into interested interest interests kind sort type like-minded likeminded spare extra college speaks speak speaking their 20s 30s 40s 50s 60s aged teach teaching exchange swap'.split(' '));
+const AREAW=new Set(Object.entries(AREAS).flatMap(([n,v])=>(n+' '+v[2]).toLowerCase().split(/[^a-z]+/)));
+const SLOTN={wm:'weekday mornings',we:'weekday evenings',sm:'weekend mornings',sa:'weekend afternoons',se:'weekend evenings'};
+const P=RAW.slice(0,100).map(([name,age,area,work,from,langs,tags,free,story],i)=>{
+  const ts=new Set(tags.split(' '));for(const t of [...ts])if(KIDS[t])ts.add(KIDS[t]);
+  for(const l of langs.toLowerCase().split(/,\s*/))if(T[l])ts.add(l);
+  return{i,name,age,area,work,from,langs,tags:ts,free:free.split(' '),story,h:(i*47)%360,hay:(' '+[work,from,langs,area,story].join(' ')+' ').toLowerCase()};
+});
+const near=document.getElementById('near');
+near.insertAdjacentHTML('beforeend',Object.keys(AREAS).sort().map(a=>`<option>${esc(a)}</option>`).join(''));
+const EX=['Chess, ideally IIT, weekends','Flatmate near BTM','Trek Saturday morning','Spare concert tickets','Badminton in HSR after work','Learn Kannada, teach Japanese','Playdates in Sarjapur','Carpool to Electronic City','Board games in Koramangala','Walking group for retired people'];
+document.getElementById('ex').innerHTML=EX.map((e,i)=>`<button type="button" data-i="${i}">${esc(e)}</button>`).join('');
+const km=([a,b],[c,d])=>{const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const wordRe=w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)');
+function parse(text){
+  let s=' '+text.toLowerCase().replace(/[’']/g,"'")+' ';
+  const q={tags:[],terms:[],area:null,day:null,part:null,ages:null};
+  for(const [n,v] of Object.entries(AREAS))for(const a of [n.toLowerCase(),...v[2].split(' ').filter(x=>x.length>3||x==='hsr'||x==='btm')]){if(a&&wordRe(a).test(s)){q.area=q.area||n;s=s.replace(wordRe(a),' ')}}
+  for(const a of ['jp nagar','rt nagar','kalyan nagar','mg road','electronic city','frazer town','cooke town','richmond town','sarjapur road','kanakapura road'])if(s.includes(a)){const n=Object.keys(AREAS).find(k=>k.toLowerCase().startsWith(a.split(' ')[0]));q.area=q.area||n;s=s.split(a).join(' ')}
+  const m=s.match(/(\d)0s/);if(m)q.ages=[+m[1]*10,+m[1]*10+9];
+  if(/saturday|sunday|weekend|\bsat\b|\bsun\b/.test(s))q.day='s';else if(/monday|tuesday|wednesday|thursday|friday|weekday|after work|weeknight/.test(s))q.day='w';
+  if(/morning|sunrise|early|\bam\b/.test(s))q.part='m';else if(/afternoon|noon/.test(s))q.part='a';else if(/evening|night|after work|\bpm\b/.test(s))q.part='e';
+  s=s.replace(/cat exam|cat prep/g,' study ');
+  for(const [p,t] of PHR){const re=wordRe(p);if(re.test(s)){if(!q.tags.includes(t))q.tags.push(t);s=s.replace(new RegExp(re.source,'g'),' ')}}
+  if(q.tags.includes('languages'))q.tags=q.tags.filter(t=>!(T[t][0].startsWith('Speaks'))||true);
+  for(let w of s.split(/[^a-z0-9]+/)){if(w.length<3&&w!=='iit'&&w!=='iim')continue;if(STOP.has(w)||AREAW.has(w)||/^\d+$/.test(w))continue;if(!q.terms.includes(w))q.terms.push(w)}
+  const LG=q.tags.filter(t=>T[t][0].startsWith('Speaks'));if(LG.length>1||(LG.length&&/learn|teach|exchange|swap|practi/.test(text.toLowerCase()))){q.langs=LG;q.tags=q.tags.filter(t=>!LG.includes(t)&&t!=='teaching'&&t!=='languages')}
+  q.terms=q.terms.slice(0,6);return q;
+}
+function termHit(p,w){const alts=TERMSYN[w]??[w,w.replace(/s$/,'')];if(!alts.length)return true;return alts.some(a=>wordRe(a).test(p.hay)||(a.length>=5&&p.hay.includes(' '+a)))}
+function score(p,q){
+  const want=q.tags.length+q.terms.length+(q.langs?1:0);if(!want)return null;
+  const th=q.tags.filter(t=>p.tags.has(t)),wh=q.terms.filter(w=>termHit(p,w));
+  const lh=q.langs?q.langs.filter(t=>p.tags.has(t)):[];
+  const hits=th.length+wh.length+(lh.length?1:0);if(!hits)return null;
+  const cov=hits/want;let s=cov*70;if(q.langs&&p.tags.has('languages'))s+=12;if(q.langs&&lh.length>1)s+=6;const why=lh.map(t=>T[t][0]).concat(q.langs&&p.tags.has('languages')?['Into language exchange']:[]).concat(th.map(t=>T[t][0])).concat(wh.map(w=>w==='iit'||w==='iim'?'Studied at '+((p.work.match(new RegExp(w.toUpperCase()+' [A-Z][a-z]+'))||[w.toUpperCase()])[0]):'Matches "'+w+'"'));
+  const missing=[...(q.langs&&!lh.length?[q.langs.join(' or ')]:[]),...q.tags.filter(t=>!p.tags.has(t)).map(t=>T[t][0].toLowerCase().replace(/^(into|speaks|plays|goes to|goes on) /,'')),...q.terms.filter(w=>!wh.includes(w))];
+  const area=q.area||near.value;let d=null;
+  if(area){d=km(AREAS[area],AREAS[p.area]);s+=Math.max(0,20*(1-d/18));}else s+=10;
+  if(q.day||q.part){const ok=p.free.filter(f=>(!q.day||f[0]===q.day||(q.day==='w'&&f[0]==='w'))&&(!q.part||f[1]===q.part||(q.part==='a'&&f==='we'&&q.day!=='s')));if(ok.length){s+=10;why.push('Free '+SLOTN[ok[0]])}}else s+=5;
+  if(q.ages){if(p.age>=q.ages[0]&&p.age<=q.ages[1]){s+=6;why.push('In their '+q.ages[0]+'s')}else s-=10}
+  return{p,pct:Math.max(5,Math.min(99,Math.round(s))),strong:cov===1&&(!q.langs||p.tags.has('languages')||lh.length>1),why,missing,d};
+}
+function ini(n){return n.split(' ').map(w=>w[0]).join('').slice(0,2)}
+function cardHTML(r){
+  const p=r.p,why=r.why.slice(0,3);
+  return`<article class="card${r.strong?'':' weak'}" tabindex="0"><div class="top"><div class="av" style="--h:${p.h}">${esc(ini(p.name))}</div><div class="who"><b>${esc(p.name.split(' ')[0])}, ${p.age}</b><span>${esc(p.area)}${r.d!=null?` · ${r.d<1?'<1':r.d.toFixed(1)} km`:''}</span></div><div class="ring" style="--p:${r.pct}"><span>${r.pct}%</span></div></div>
+<div class="chips">${why.map(w=>`<span>${esc(w)}</span>`).join('')}</div>
+<p class="story">${esc(p.story)}</p>
+<div class="more">${esc(p.work)} · from ${esc(p.from)} · speaks ${esc(p.langs)} · free ${esc(p.free.map(f=>SLOTN[f]).join(', '))}${r.missing.length?`<br>Not a match on: ${esc(r.missing.join(', '))}`:''}</div></article>`;
+}
+const out=document.getElementById('out');
+function run(){
+  const text=document.getElementById('q').value.trim();
+  if(!text){out.innerHTML='';return}
+  const q=parse(text);const area=q.area||near.value;
+  const res=P.map(p=>score(p,q)).filter(Boolean).sort((a,b)=>b.strong-a.strong||b.pct-a.pct);
+  const strong=res.filter(r=>r.strong),maybe=res.filter(r=>!r.strong);
+  const chips=[...(q.langs||[]).map(t=>t[0].toUpperCase()+t.slice(1)),...q.tags.map(t=>T[t][1].split('|')[0]),...q.terms.map(w=>w.length<=3?w.toUpperCase():w),area?'Near '+area:'',q.day||q.part?[q.day==='s'?'Weekend':q.day==='w'?'Weekday':'',q.part==='m'?'morning':q.part==='a'?'afternoon':q.part==='e'?'evening':''].join(' ').trim():'',q.ages?'Age '+q.ages[0]+'s':''].filter(Boolean);
+  if(!q.tags.length&&!q.terms.length&&!q.langs){out.innerHTML=`<p class="empty">Name an activity or interest, like chess, trek or flatmate.</p>`;return}
+  out.innerHTML=`<p class="count"><b>${res.length}</b> people for: ${esc(chips.join(' · '))}</p>
+${strong.length?`<h2>Best matches · ${strong.length}</h2>`+strong.map(cardHTML).join(''):''}
+${maybe.length?`<h2>Partly matching · ${maybe.length}</h2>`+maybe.map(cardHTML).join(''):''}
+${!res.length?'<p class="empty">No one yet. Try different words.</p>':''}`;
+  out.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();run()});
+out.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)c.classList.toggle('open')});out.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('card'))e.target.classList.toggle('open')});
+document.getElementById('ex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.getElementById('q').value=EX[b.dataset.i];run()});
+near.addEventListener('change',()=>{if(document.getElementById('q').value.trim())run()});
+window.__test={parse,score,P};
+}
+</script>
+</body>
+</html>
